@@ -2,13 +2,34 @@
 
 An interactive, single-file planner for Indian home loans. It covers EMI schedules, floating rates, prepayments, **regular loan vs home-loan overdraft**, **overdraft vs FD/savings after tax**, and **construction-linked payment plans (CLP)** with staged loan payouts.
 
-There is nothing to install, no account and no server. Open one HTML file in a browser and start planning. Everything runs locally; your numbers never leave your computer.
+There is nothing to install, no account and no server. Open one HTML file in a browser and start planning. All calculations run locally, so your loan numbers never leave your computer.
 
 > **Live demo:** `https://<your-username>.github.io/<repo-name>/HomeLoanOptimizer.html` *(after you enable GitHub Pages, see below)*
 
 ---
 
 ## ✨ Features
+
+When you open the tool it asks: **planning a new loan, or checking an existing one?** You can switch at any time from the top bar (*New loan / Existing loan*).
+
+### 🔁 My Running Loan (existing loan, quick check)
+- Simple inputs: **outstanding principal, remaining tenure, current ROI, revised ROI** (plus effective month and keep-EMI / keep-tenure).
+- **New EMI** and a **revised amortization schedule**, with charts of how each EMI now splits between interest and principal.
+- **KPIs:**
+  - EMI change per month
+  - tenure change
+  - interest impact of the rate change
+  - interest saved by prepayments
+  - closing month
+- **Keep EMI vs keep tenure** compared side by side, with the cheaper option highlighted.
+- **Prepayment milestones** (one-time or repeating) and **further rate changes**.
+- **Prepayment suggestions**, each with a one-click **Add**:
+  - the lump sum that cancels a rate hike's extra interest
+  - the lump sum that keeps your original end date
+  - 5% of the principal now
+  - one extra EMI a year
+  - 10% extra each month
+  - a 5% yearly step-up
 
 ### 1 · Construction-Linked Plan
 - A table for every builder demand: milestone, due date, demand, **self-paid vs via loan** (by amount or %).
@@ -57,6 +78,7 @@ A full in-app guide: quick start, every tab explained, key concepts, FAQ, assump
 - **Auto-compute** or a manual **Compute** button (`Ctrl + Enter`).
 - Inputs **saved automatically** in the browser; **Export / Import** of all inputs as JSON.
 - Light and dark mode, print-friendly, works offline, no external libraries (charts are hand-drawn SVG).
+- Optional, consent-based Google Analytics on the hosted site (see *Privacy & analytics*).
 
 ---
 
@@ -86,6 +108,8 @@ Works in current versions of Chrome, Edge, Firefox and Safari.
 
 Each visitor's inputs are stored only in *their* browser, so nothing is shared between users or sent to GitHub.
 
+> 📊 To see visits in Google Analytics, add your Pages domain (`<your-username>.github.io`) to the GA4 web data stream (Admin → Data streams). Reports only include visitors who accept the consent banner.
+
 ---
 
 ## 📁 Project structure
@@ -103,7 +127,7 @@ Each visitor's inputs are stored only in *their* browser, so nothing is shared b
 |---|---|---|
 | `home_loan_scenario.json` | **Export** (top bar) | Every input: loan, rates, scenarios, overdraft, tax, CLP, snapshots |
 | `CLP_YYYY-MM-DD.json` | **Export CLP (JSON)** (tab 1) | Only the construction-linked payment plan |
-| `amortization_schedule.csv`, `hl_vs_od_yearly.csv`, `od_vs_fd_savings.csv` | CSV buttons | Tables for Excel / Sheets |
+| `amortization_schedule.csv`, `revised_amortization_schedule.csv`, `hl_vs_od_yearly.csv`, `od_vs_fd_savings.csv` | CSV buttons | Tables for Excel / Sheets |
 
 ### CLP file format (schema v1)
 
@@ -151,9 +175,26 @@ Unknown fields are ignored, and rows it can't read are listed after import.
 
 ---
 
-## 🔒 Privacy
+## 🔒 Privacy & analytics
 
-The page makes **no network requests**. Inputs are kept in your browser (`localStorage`) and in files you choose to export. Clearing browsing data or using a private window removes saved inputs, so keep an exported backup.
+- **Loan data stays local.** Inputs are kept in your browser (`localStorage`) and in files you choose to export. They are never sent anywhere. Clearing browsing data or using a private window removes saved inputs, so keep an exported backup.
+- **Google Analytics 4 (opt-in, hosted site only).** On the hosted website, a banner asks visitors for consent. `gtag.js` is **not loaded at all** until they click *Accept*, and Google Signals and ad personalisation are turned off. When a visitor declines or withdraws consent (footer → *Analytics preferences*), tracking stops and `_ga` cookies are removed.
+- **Opened as a local file** (`file://`), the tool never loads analytics and makes no network requests.
+- Events record only feature usage, never amounts, rates or personal data:
+
+| Event | Parameters |
+|---|---|
+| `select_mode` | `mode` (new / existing), `source` (welcome / top_bar) |
+| `tab_view` | `tab`, `mode` |
+| `compute_click` | `mode`, `tab` |
+| `preset_click` | `area`, `preset` |
+| `add_suggestion` | `freq` |
+| `add_row` | `list` |
+| `snapshot_save`, `snapshot_load`, `clp_template`, `print` | — |
+| `file_export` | `file_type`, `format` |
+| `file_import` | `file_type` (full_scenario / clp) |
+
+**Using your own GA property:** change the `GA_ID` constant near the top of the script in `HomeLoanOptimizer.html` (search for `GA_ID`). Set it to `'G-XXXXXXXXXX'` to turn analytics off entirely.
 
 ---
 

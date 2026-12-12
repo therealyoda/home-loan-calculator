@@ -189,6 +189,34 @@ input[type=range]{padding:0;border:none;accent-color:var(--accent)}
 .snap td,.snap th{padding:6px 8px;border-bottom:1px solid var(--border);text-align:right;font-size:13px}
 .snap td:first-child,.snap th:first-child{text-align:left}
 .snap th{color:var(--ink-2);font-weight:600;font-size:12px}
+/* mode switch + welcome */
+body[data-mode="existing"] .new-only{display:none!important}
+body[data-mode="new"] .ex-only{display:none!important}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:9px;padding:2px;background:var(--surface-2)}
+.seg button{border:none;background:none;padding:6px 12px;border-radius:7px;color:var(--ink-2);font-weight:600;font-size:13px}
+.seg button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.welcome{position:fixed;inset:0;z-index:200;background:rgba(10,14,20,.55);display:grid;place-items:center;padding:20px;backdrop-filter:blur(3px)}
+.welcome[hidden]{display:none}
+.w-box{background:var(--surface);border-radius:16px;padding:28px;max-width:760px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.w-box h2{font-size:22px;margin-bottom:4px}
+.w-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.w-card{display:flex;flex-direction:column;gap:8px;text-align:left;border:1.5px solid var(--border);background:var(--surface);color:var(--ink);border-radius:12px;padding:18px;transition:border-color .15s,transform .15s}
+.w-card:hover,.w-card:focus-visible{border-color:var(--accent);transform:translateY(-2px)}
+.w-card b{font-size:16px}
+.w-card span{color:var(--ink-2);font-size:13.5px;line-height:1.5}
+.w-card .w-ic{font-size:28px;color:inherit}
+.w-card em{font-style:normal;color:var(--accent);font-weight:600;font-size:13.5px;margin-top:auto}
+@media (max-width:640px){.w-cards{grid-template-columns:1fr}}
+.sugg li{grid-template-columns:1fr auto auto}
+.ex-split-row{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;font-size:13px}
+.ex-split-row .split{margin:4px 0}
+
+/* analytics consent */
+.consent{position:fixed;left:16px;right:16px;bottom:16px;z-index:150;max-width:760px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.25);display:flex;gap:14px;align-items:center;font-size:13.5px}
+.consent[hidden]{display:none}
+@media (max-width:640px){.consent{flex-direction:column;align-items:stretch}}
+#c-manage{color:var(--accent);margin-right:8px}
+
 /* user guide */
 .g-layout{display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:start}
 .g-toc{position:sticky;top:76px;display:flex;flex-direction:column;gap:2px;font-size:13.5px}
@@ -222,8 +250,28 @@ footer{max-width:1440px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:v
 </head>
 <body>
 <div id="tip"></div>
+<div id="welcome" class="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="w-title">
+  <div class="w-box">
+    <div class="logo" style="width:44px;height:44px;font-size:20px;margin:0 auto 12px">₹</div>
+    <h2 id="w-title">What would you like to do?</h2>
+    <p class="muted">Choose one to get started. You can switch at any time from the top bar.</p>
+    <div class="w-cards">
+      <button class="w-card" data-mode="new">
+        <span class="w-ic">🏗️</span><b>Plan a new home loan</b>
+        <span>Buying or booking a home. Build a construction-linked payment plan, compare a regular loan with an overdraft, and check overdraft vs FD after tax.</span>
+        <em>Full planner →</em>
+      </button>
+      <button class="w-card" data-mode="existing">
+        <span class="w-ic">🔁</span><b>I already have a running loan</b>
+        <span>Did your bank change the rate? Enter what's left on your loan to see the new EMI, the revised schedule and how prepayments help.</span>
+        <em>Quick check →</em>
+      </button>
+    </div>
+  </div>
+</div>
 <header class="topbar">
   <div class="brand"><div class="logo">₹</div><div><h1 style="font-size:16px">Home Loan Optimizer</h1><small class="muted">EMI · prepayment · floating rates · overdraft vs FD · construction-linked plans</small></div></div>
+  <div class="seg" role="group" aria-label="Choose mode"><button data-mode="new">New loan</button><button data-mode="existing">Existing loan</button></div>
   <div class="actions">
     <label class="toggle" title="Recompute automatically whenever an input changes"><input type="checkbox" id="auto"> Auto-compute</label>
     <button class="btn" data-goto="guide" title="How to use this tool">User Guide</button>
@@ -238,7 +286,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:v
 </header>
 
 <div class="wrap">
-  <section class="card globals" aria-label="Loan inputs">
+  <section class="card globals new-only" aria-label="Loan inputs">
     <div class="field"><label for="g-loan">Loan amount</label><div class="inp-wrap"><input id="g-loan" class="money" data-bind="loan" data-t="money" inputmode="decimal"><span class="unit">₹</span></div><small id="h-loan"></small></div>
     <div class="field"><label for="g-hl">Home loan rate</label><div class="inp-wrap"><input id="g-hl" type="number" step="0.05" min="0" max="30" data-bind="hlRate" data-t="num"><span class="unit">%</span></div><small>Regular term loan, p.a.</small></div>
     <div class="field"><label for="g-od">Overdraft loan rate</label><div class="inp-wrap"><input id="g-od" type="number" step="0.05" min="0" max="30" data-bind="odRate" data-t="num"><span class="unit">%</span></div><small id="h-od"></small></div>
@@ -249,13 +297,64 @@ footer{max-width:1440px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:v
   </section>
 
   <nav class="tabs" role="tablist">
-    <button class="tab active" data-tab="cons">1 · Construction-Linked Plan</button>
-    <button class="tab" data-tab="schedule">2 · Amortization &amp; Scenarios</button>
-    <button class="tab" data-tab="compare">3 · Home Loan vs Overdraft</button>
-    <button class="tab" data-tab="tax">4 · Overdraft vs FD / Savings (Tax)</button>
-    <button class="tab" data-tab="insights">5 · Insights &amp; Suggestions<span class="badge" id="ins-count">0</span></button>
+    <button class="tab ex-only" data-tab="existing">My Running Loan</button>
+    <button class="tab active new-only" data-tab="cons">1 · Construction-Linked Plan</button>
+    <button class="tab new-only" data-tab="schedule">2 · Amortization &amp; Scenarios</button>
+    <button class="tab new-only" data-tab="compare">3 · Home Loan vs Overdraft</button>
+    <button class="tab new-only" data-tab="tax">4 · Overdraft vs FD / Savings (Tax)</button>
+    <button class="tab new-only" data-tab="insights">5 · Insights &amp; Suggestions<span class="badge" id="ins-count">0</span></button>
     <button class="tab" data-tab="guide">User Guide</button>
   </nav>
+
+  <!-- ============ EXISTING LOAN ============ -->
+  <section class="panel ex-only" id="tab-existing">
+    <div class="row r-3">
+      <div class="card">
+        <div class="card-h"><div><h3>① Your running loan today</h3><p>Copy these from your latest loan statement.</p></div></div>
+        <div class="f-grid">
+          <div class="field full"><label>Outstanding principal</label><div class="inp-wrap"><input class="money" data-bind="ex.principal" data-t="money" inputmode="decimal"><span class="unit">₹</span></div><small id="h-exp"></small></div>
+          <div class="field"><label>Remaining tenure</label><div class="inp-wrap"><input type="number" min="0" max="40" step="1" data-bind="ex.remYears" data-t="num"><span class="unit">yrs</span></div></div>
+          <div class="field"><label>&nbsp;</label><div class="inp-wrap"><input type="number" min="0" max="11" step="1" data-bind="ex.remMonths" data-t="num"><span class="unit">mo</span></div></div>
+          <div class="field"><label>Current ROI</label><div class="inp-wrap"><input type="number" step="0.05" min="0" max="30" data-bind="ex.curRate" data-t="num"><span class="unit">%</span></div></div>
+          <div class="field"><label>Next EMI due</label><input type="month" data-bind="ex.startYm" data-t="month"></div>
+        </div>
+        <div class="callout" id="ex-cur"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div><h3>② Rate change</h3><p>The new rate your bank has announced.</p></div></div>
+        <div class="f-grid">
+          <div class="field"><label>Revised ROI</label><div class="inp-wrap"><input type="number" step="0.05" min="0" max="30" data-bind="ex.newRate" data-t="num"><span class="unit">%</span></div><small id="h-exr"></small></div>
+          <div class="field"><label>Effective from</label><input type="month" data-bind="ex.fromYm" data-t="month"><small>Blank = from next EMI</small></div>
+          <div class="field full"><label>How your bank applies it</label><select data-bind="ex.mode" data-t="sel"><option value="tenure">Keep EMI, change tenure (bank default)</option><option value="emi">Keep tenure, change EMI</option></select></div>
+        </div>
+        <div class="card-h" style="margin:14px 0 6px"><div><h3 style="font-size:14px">Further rate changes later</h3></div><button class="btn sm" data-add="exrate">+ Add</button></div>
+        <div id="list-exrate"></div>
+        <div class="chips"><button class="chip" data-expreset="hike">+0.25% in 1 yr</button><button class="chip" data-expreset="cut">−0.25% in 1 yr</button><button class="chip" data-clear="exrate">Clear</button></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div><h3>③ Prepayment milestones</h3><p>Optional. One-time or repeating extra payments.</p></div><button class="btn sm" data-add="expre">+ Add</button></div>
+        <div id="list-expre"></div>
+        <div class="chips"><button class="chip" data-expreset="lump">₹1 L now</button><button class="chip" data-expreset="yearly">₹1 L every year</button><button class="chip" data-expreset="extraemi">1 extra EMI yearly</button><button class="chip" data-expreset="monthly">10% extra monthly</button><button class="chip" data-clear="expre">Clear</button></div>
+      </div>
+    </div>
+    <div id="ex-err"></div>
+    <div class="verdict" id="ex-verdict"></div>
+    <div class="kpis" id="kpi-ex"></div>
+    <div class="row r-2">
+      <div class="card"><div class="card-h"><div><h3>Keep EMI or keep tenure?</h3><p>Effect of the rate change alone, without prepayments.</p></div></div><div id="ex-modes"></div></div>
+      <div class="card"><div class="card-h"><div><h3>Prepayment suggestions</h3><p>On top of your current plan. Click <b>Add</b> to put one into your plan.</p></div></div><ul class="facts sugg" id="ex-sugg"></ul></div>
+    </div>
+    <div class="row r-2">
+      <div class="card chart-card"><div class="card-h"><div><h3>How each EMI splits now</h3><p>Interest vs principal in every EMI of your revised plan.</p></div></div><div id="ex-split"></div><div id="ch-ex-split"></div></div>
+      <div class="card chart-card"><div class="card-h"><div><h3>Outstanding balance</h3><p>Current rate vs revised rate vs revised rate with your prepayments.</p></div></div><div id="ch-ex-bal"></div></div>
+    </div>
+    <div class="card chart-card" style="margin-bottom:14px"><div class="card-h"><div><h3>Where each year's payments go</h3><p>Revised plan, by calendar year.</p></div></div><div id="ch-ex-yearly"></div></div>
+    <div class="card">
+      <div class="card-h"><div><h3>Revised amortization schedule</h3><p>Click a year to expand its months.</p></div>
+        <div class="tools"><select id="ex-group" aria-label="Group by"><option value="cal">Calendar year</option><option value="fy">Financial year (Apr–Mar)</option><option value="loan">Loan year</option></select><select id="ex-view" aria-label="View"><option value="grouped">Yearly (expandable)</option><option value="monthly">All months</option></select><button class="btn sm" id="ex-csv">Download CSV</button></div></div>
+      <div class="tbl-wrap" id="ex-table"></div>
+    </div>
+  </section>
 
   <!-- ============ TAB 1 ============ -->
   <section class="panel" id="tab-schedule">
@@ -442,7 +541,9 @@ footer{max-width:1440px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:v
     <div class="g-layout">
       <nav class="card g-toc" aria-label="Guide contents">
         <b>Contents</b>
-        <a href="#g-quick">Quick start</a>
+        <a href="#g-mode">New or existing loan?</a>
+        <a href="#g-existing">My running loan</a>
+        <a href="#g-quick">Quick start (new loan)</a>
         <a href="#g-top">Top bar &amp; loan inputs</a>
         <a href="#g-cons">1 · Construction plan</a>
         <a href="#g-sched">2 · Amortization &amp; scenarios</a>
@@ -455,8 +556,51 @@ footer{max-width:1440px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:v
         <a href="#g-limits">Assumptions &amp; limits</a>
       </nav>
       <div class="g-body">
+        <div class="card" id="g-mode">
+          <h2>New or existing loan?</h2>
+          <p>On your first visit the tool asks what you want to do. You can switch at any time with the <b>New loan / Existing loan</b> buttons in the top bar.</p>
+          <ul>
+            <li><b>Plan a new home loan:</b> the full planner (construction plan, scenarios, regular loan vs overdraft, tax comparison, insights).</li>
+            <li><b>I already have a running loan:</b> a single, simpler tab, <i>My Running Loan</i>, for checking a rate change and planning prepayments.</li>
+          </ul>
+          <p class="muted">Each mode keeps its own inputs, so switching never loses your work.</p>
+        </div>
+
+        <div class="card" id="g-existing">
+          <h2>My Running Loan (existing loan)</h2>
+          <ol>
+            <li><b>① Your running loan today:</b> enter the <i>outstanding principal</i>, <i>remaining tenure</i> (years + months), <i>current ROI</i> and the month your <i>next EMI</i> is due, all from your latest loan statement. The tool shows your current EMI so you can check it against the statement.</li>
+            <li><b>② Rate change:</b> enter the <i>revised ROI</i>, the month it applies from (blank = next EMI), and how your bank applies it: <i>keep EMI</i> (the tenure changes; this is the bank default) or <i>keep tenure</i> (the EMI changes). Add any further expected changes under <i>Further rate changes later</i>.</li>
+            <li><b>③ Prepayment milestones:</b> optional extra payments, one-time or repeating, each set to cut tenure or cut EMI. The chips add common ones in one click.</li>
+          </ol>
+          <h4>What you get</h4>
+          <ul>
+            <li><b>Summary:</b> a plain-English statement of what the rate change does to you.</li>
+            <li><b>KPIs:</b>
+              <ul>
+                <li>current EMI and new EMI (with the monthly difference)</li>
+                <li>remaining tenure (before and after)</li>
+                <li>the interest impact of the change</li>
+                <li>interest saved by your prepayments</li>
+                <li>closing month and interest still to pay</li>
+              </ul></li>
+            <li><b>Keep EMI or keep tenure?</b> Both options side by side, with the cheaper one tagged and a tip. After a hike, raising the EMI usually saves more. After a cut, keeping your old EMI finishes the loan sooner.</li>
+            <li><b>Prepayment suggestions</b>, each with an <b>Add</b> button that puts it into your plan:
+              <ul>
+                <li>the one-time prepayment that cancels the extra interest from a hike</li>
+                <li>the one-time prepayment that keeps your original end date</li>
+                <li>prepaying 5% of the principal now</li>
+                <li>one extra EMI a year</li>
+                <li>10% extra each month</li>
+                <li>a 5% yearly EMI step-up</li>
+              </ul></li>
+            <li><b>Charts:</b> how each EMI splits now (the next EMI before and after the change, plus interest vs principal over time), the outstanding balance at the current rate, at the revised rate and with prepayments, and each year's payments.</li>
+            <li><b>Revised amortization schedule:</b> by calendar, financial or loan year, expandable to months, with CSV download.</li>
+          </ul>
+        </div>
+
         <div class="card" id="g-quick">
-          <h2>Quick start (5 minutes)</h2>
+          <h2>Quick start: new loan (5 minutes)</h2>
           <ol>
             <li><b>Enter your builder's payment plan</b> in <button class="link" data-goto="cons">1 · Construction-Linked Plan</button>. Start from <i>Load typical CLP</i>, or <i>Import CLP</i> if you saved one before. For each milestone, set the due date, the demand amount and how much you pay yourself; the rest is the loan.</li>
             <li><b>Set the rates and tenure</b> in the top panel: home-loan rate, overdraft rate and tenure. The <i>Loan amount</i> fills itself in from your plan (total demands − your own contribution).</li>
@@ -574,7 +718,8 @@ footer{max-width:1440px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:v
             <li>Your inputs are <b>saved automatically in this browser</b> and come back when you reopen the page.</li>
             <li>They <b>won't</b> carry over to another browser or computer, or survive a private window or clearing your browsing data. Use <b>Export</b> to keep a backup file.</li>
             <li>To share a scenario, send someone the exported <code>.json</code>; they open the tool and click <b>Import</b>.</li>
-            <li>Nothing you type leaves your computer. The page works fully offline and sends no data anywhere.</li>
+            <li><b>Your loan figures never leave your computer.</b> All calculations run in your browser.</li>
+            <li><b>Analytics (hosted website only):</b> if you click <i>Accept</i> on the banner, anonymous usage events such as which tabs and buttons are used are sent to Google Analytics. No amounts, rates or personal details are included. Nothing is sent if you decline, and nothing is ever sent when you open the file from your own computer. Change your choice any time via <i>Analytics preferences</i> in the footer.</li>
           </ul>
         </div>
 
@@ -618,7 +763,11 @@ footer{max-width:1440px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:v
     </div>
   </section>
 </div>
-<footer>For planning only, not financial or tax advice. Interest is calculated monthly on a reducing balance; actual bank calculations (daily balances, rounding, charges, processing fees) will differ slightly. Tax rules are simplified: new regime FY 2025-26 slabs; 4% cess; ignores Sec 87A rebate and TDS timing.</footer>
+<div id="consent" class="consent" hidden role="dialog" aria-label="Analytics consent">
+  <div><b>Help improve this tool?</b> We'd like to use Google Analytics to see which features people use. It collects only anonymous usage (tabs and buttons), <b>never your loan amounts or personal details</b>. Nothing is sent unless you accept, and you can change this any time from the footer.</div>
+  <div class="tools"><button class="btn" id="c-no">Decline</button><button class="btn primary" id="c-yes">Accept</button></div>
+</div>
+<footer><a href="#" id="c-manage" hidden>Analytics preferences</a> For planning only, not financial or tax advice. Interest is calculated monthly on a reducing balance; actual bank calculations (daily balances, rounding, charges, processing fees) will differ slightly. Tax rules are simplified: new regime FY 2025-26 slabs; 4% cess; ignores Sec 87A rebate and TDS timing.</footer>
 
 <script>
 'use strict';
@@ -644,7 +793,7 @@ const fyOf=ym=>(ym%12>=3?Math.floor(ym/12):Math.floor(ym/12)-1);
 const fyLabel=k=>`FY ${k}-${String((k+1)%100).padStart(2,'0')}`;
 function pmt(P,rate,n){ if(P<=0) return 0; n=Math.max(1,Math.round(n)); const r=rate/1200; if(r===0) return P/n; const f=Math.pow(1+r,n); return P*r*f/(f-1); }
 const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-function download(name,text,type='text/csv'){ const b=new Blob([text],{type}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); }
+function download(name,text,type='text/csv'){ if(typeof track==='function') track('file_export',{file_type:name.replace(/_\d{4}-\d{2}-\d{2}/,'').replace(/\.\w+$/,''),format:name.split('.').pop()}); const b=new Blob([text],{type}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); }
 const csvRow=a=>a.map(v=>typeof v==='string'&&/[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v).join(',');
 const r0=v=>Math.round(v), r2=v=>Math.round(v*100)/100;
 
@@ -666,7 +815,8 @@ function defaults(){
     od:{initial:300000, monthly:15000, growth:5, untilYm:null, prepayMode:'park', events:[{ym:s+36,type:'withdraw',amount:200000,note:'Car down payment'}]},
     tax:{regime:'new', slab:30, surcharge:0, fdRate:7, savRate:3, horizonYears:0, senior:false, useExempt:true, use24b:false},
     cons:{enabled:true, cost:6250000, emiStartYm:null, mode:'preemi', rows:consTemplate(s,6250000)},
-    snapshots:[], auto:true, ui:{tab:'cons'}, v:2
+    ex:{principal:3500000, remYears:15, remMonths:0, curRate:8.5, newRate:9, fromYm:null, startYm:s, mode:'tenure', rateChanges:[], prepayments:[]},
+    snapshots:[], auto:true, ui:{tab:'cons', mode:null}, v:2
   };
 }
 function deepMerge(d,o){ if(o==null||typeof o!=='object'||Array.isArray(o)) return o===undefined?d:o; const r=Array.isArray(d)?[]:{...d}; for(const k of Object.keys(o)){ r[k]=(d&&typeof d[k]==='object'&&d[k]!==null&&!Array.isArray(d[k]))?deepMerge(d[k],o[k]):o[k]; } return r; }
@@ -675,6 +825,37 @@ let S=defaults();
 function migrate(st){ if((st.v||1)<2){ st.cons.enabled=true; st.ui.tab='cons'; st.v=2; } return st; }
 try{ const saved=JSON.parse(store.get(STORE)||'null'); if(saved) S=migrate(deepMerge(defaults(),saved)); }catch(e){}
 function save(){ store.set(STORE,JSON.stringify(S)); }
+
+/* =========================================================
+   Analytics (Google Analytics 4), strictly opt-in
+   - runs only on the hosted site (http/https), never from a local file
+   - gtag.js is not even downloaded until the visitor clicks Accept
+   - events carry only feature names (tab, button, file type), never loan figures
+   ========================================================= */
+const GA_ID='G-5RRCDEX1K3';
+const GA_KEY=STORE+'.analytics';   // 'granted' | 'denied'
+const gaPossible=/^https?:$/.test(location.protocol)&&/^G-[A-Z0-9]{6,}$/.test(GA_ID)&&GA_ID!=='G-XXXXXXXXXX';
+let gaOn=false;
+function gaLoad(){
+  if(gaOn||!gaPossible) return; gaOn=true; window['ga-disable-'+GA_ID]=false;
+  window.dataLayer=window.dataLayer||[]; window.gtag=function(){ dataLayer.push(arguments); };
+  gtag('js',new Date()); gtag('config',GA_ID,{allow_google_signals:false,allow_ad_personalization_signals:false});
+  const s=document.createElement('script'); s.async=true; s.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID; document.head.appendChild(s);
+}
+function gaOff(){ gaOn=false; window['ga-disable-'+GA_ID]=true;
+  // remove GA cookies for this site
+  document.cookie.split(';').map(c=>c.split('=')[0].trim()).filter(n=>/^_ga/.test(n)).forEach(n=>{ const d=location.hostname; ['',d,'.'+d].forEach(dom=>{ document.cookie=`${n}=; Max-Age=0; path=/${dom?'; domain='+dom:''}`; }); });
+}
+function track(name,params){ if(gaOn&&window.gtag) try{ gtag('event',name,params||{}); }catch(e){} }
+function gaInit(){
+  if(!gaPossible) return;
+  $('#c-manage').hidden=false;
+  const c=store.get(GA_KEY);
+  if(c==='granted') gaLoad(); else if(c!=='denied') $('#consent').hidden=false;
+  $('#c-yes').onclick=()=>{ store.set(GA_KEY,'granted'); $('#consent').hidden=true; gaLoad(); track('mode_view',{mode:document.body.dataset.mode,tab:activeTab}); };
+  $('#c-no').onclick=()=>{ store.set(GA_KEY,'denied'); $('#consent').hidden=true; gaOff(); };
+  $('#c-manage').onclick=e=>{ e.preventDefault(); $('#consent').hidden=false; };
+}
 
 /* =========================================================
    Loan engine
@@ -727,8 +908,11 @@ function simulate(o){
     if(pre){ pay=interest; principal=0; }
     else{
       const rem=Math.max(1,endYm-ym);
-      if(emi===0||ym===st.emiStartYm||d>0) emi=pmt(out,rate,rem);
-      else if(rate!==lastRate){
+      if(emi===0||ym===st.emiStartYm||d>0){
+        // an existing loan starts from its current EMI/rate, so a rate change in month 1 is handled as a change
+        if(ym===st.emiStartYm&&o.initialEmi){ emi=o.initialEmi; lastRate=o.initialRate??rate; } else { emi=pmt(out,rate,rem); lastRate=rate; }
+      }
+      if(rate!==lastRate){
         if(o.rateMode==='emi') emi=pmt(out,rate,rem);
         else if(emi<=out*rate/1200+1){ emi=pmt(out,rate,rem); if(!forced){ warns.push(`In ${ymLabel(ym)} the EMI no longer covered the interest, so it was raised.`); forced=true; } }
       }
@@ -938,11 +1122,13 @@ function readVal(el){ const t=el.dataset.t; if(t==='chk') return el.checked; if(
 function writeVal(el,v){ const t=el.dataset.t; if(t==='chk') el.checked=!!v; else if(t==='month') el.value=ymStr(v); else if(t==='money') el.value=v==null?'':(document.activeElement===el?String(v):NF.format(v)); else el.value=v??''; }
 function fillSelect(sel,opts,val){ sel.innerHTML=opts.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join(''); const vals=opts.map(o=>o[0]); if(!vals.includes(val)) val=vals.reduce((b,v)=>Math.abs(v-val)<Math.abs(b-val)?v:b,vals[0]); sel.value=val; return val; }
 function syncTaxSelects(){ S.tax.slab=fillSelect($('#tx-slab'),SLABS[S.tax.regime],S.tax.slab); S.tax.surcharge=fillSelect($('#tx-sur'),SURCH[S.tax.regime],S.tax.surcharge); }
-function populate(){ syncTaxSelects(); $$('[data-bind]').forEach(el=>writeVal(el,getPath(S,el.dataset.bind))); $('#cons-cost').value=NF.format(S.cons.cost||0); $('#auto').checked=!!S.auto; ['rate','prepay','odev'].forEach(renderList); renderConsGrid(); updateHints(); }
+function populate(){ syncTaxSelects(); $$('[data-bind]').forEach(el=>writeVal(el,getPath(S,el.dataset.bind))); $('#cons-cost').value=NF.format(S.cons.cost||0); $('#auto').checked=!!S.auto; ['rate','prepay','odev','exrate','expre'].forEach(renderList); renderConsGrid(); updateHints(); }
 
 const LISTS={
   rate:{get:()=>S.rateChanges,cols:[{k:'ym',t:'month',l:'From month'},{k:'hl',t:'num',l:'HL rate %'},{k:'od',t:'num',l:'OD rate %',ph:'auto'}],blank:()=>({ym:S.startYm+12,hl:S.hlRate,od:null}),empty:'No changes: the rate stays fixed for the whole tenure.'},
   prepay:{get:()=>S.prepayments,cols:[{k:'ym',t:'month',l:'Start'},{k:'amount',t:'money',l:'Amount ₹'},{k:'freq',t:'sel',l:'Repeat',o:[['once','One-time'],['monthly','Monthly'],['quarterly','Quarterly'],['halfyearly','Half-yearly'],['yearly','Yearly']]},{k:'until',t:'month',l:'Until (opt.)'},{k:'effect',t:'sel',l:'Effect',o:[['tenure','Cut tenure'],['emi','Cut EMI']]}],blank:()=>({ym:S.startYm+12,amount:100000,freq:'once',until:null,effect:'tenure'}),empty:'No prepayments.'},
+  exrate:{get:()=>S.ex.rateChanges,cols:[{k:'ym',t:'month',l:'From month'},{k:'rate',t:'num',l:'New ROI %'}],blank:()=>({ym:(S.ex.startYm??nowYm())+12,rate:S.ex.newRate??S.ex.curRate}),empty:'None. The revised rate stays for the rest of the loan.'},
+  expre:{get:()=>S.ex.prepayments,cols:[{k:'ym',t:'month',l:'Start'},{k:'amount',t:'money',l:'Amount ₹'},{k:'freq',t:'sel',l:'Repeat',o:[['once','One-time'],['monthly','Monthly'],['quarterly','Quarterly'],['halfyearly','Half-yearly'],['yearly','Yearly']]},{k:'until',t:'month',l:'Until (opt.)'},{k:'effect',t:'sel',l:'Effect',o:[['tenure','Cut tenure'],['emi','Cut EMI']]}],blank:()=>({ym:(S.ex.startYm??nowYm())+6,amount:100000,freq:'once',until:null,effect:'tenure'}),empty:'No prepayments yet.'},
   odev:{get:()=>S.od.events,cols:[{k:'ym',t:'month',l:'Month'},{k:'type',t:'sel',l:'Type',o:[['deposit','Deposit'],['withdraw','Withdraw']]},{k:'amount',t:'money',l:'Amount ₹'},{k:'note',t:'text',l:'Note'}],blank:()=>({ym:S.startYm+24,type:'deposit',amount:100000,note:''}),empty:'No ad-hoc movements.'}
 };
 function cellInput(c,v,name,i){
@@ -975,13 +1161,16 @@ document.addEventListener('focusin',e=>{ const el=e.target; if(el.classList&&el.
 document.addEventListener('focusout',e=>{ const el=e.target; if(el.classList&&el.classList.contains('money')){ const v=parseMoney(el.value); el.value=v==null?'':NF.format(v); } });
 document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
-  if(b.dataset.goto){ setTab(b.dataset.goto); save(); $('.tabs').scrollIntoView({behavior:'smooth'}); }
-  else if(b.dataset.add){ LISTS[b.dataset.add].get().push(LISTS[b.dataset.add].blank()); renderList(b.dataset.add); markDirty(); }
+  if(b.dataset.mode){ setMode(b.dataset.mode); track('select_mode',{mode:b.dataset.mode,source:b.classList.contains('w-card')?'welcome':'top_bar'}); }
+  else if(b.dataset.expreset){ applyExPreset(b.dataset.expreset); track('preset_click',{area:'existing',preset:b.dataset.expreset}); }
+  else if(b.dataset.exadd){ track('add_suggestion',{freq:JSON.parse(b.dataset.exadd).freq}); const a=JSON.parse(b.dataset.exadd); S.ex.prepayments.push({ym:a.ym,amount:a.amount,freq:a.freq,until:null,effect:'tenure'}); renderList('expre'); markDirty(); if(!S.auto) compute(); }
+  else if(b.dataset.goto){ setTab(b.dataset.goto); save(); $('.tabs').scrollIntoView({behavior:'smooth'}); }
+  else if(b.dataset.add){ track('add_row',{list:b.dataset.add}); LISTS[b.dataset.add].get().push(LISTS[b.dataset.add].blank()); renderList(b.dataset.add); markDirty(); }
   else if(b.dataset.del){ LISTS[b.dataset.del].get().splice(+b.dataset.i,1); renderList(b.dataset.del); markDirty(); }
   else if(b.dataset.clear){ LISTS[b.dataset.clear].get().length=0; renderList(b.dataset.clear); markDirty(); }
-  else if(b.dataset.preset) applyPreset(b.dataset.preset);
+  else if(b.dataset.preset){ applyPreset(b.dataset.preset); track('preset_click',{area:'new',preset:b.dataset.preset}); }
   else if(b.dataset.cgact) consRowAction(b.dataset.cgact,+b.closest('tr').dataset.row);
-  else if(b.dataset.snapload!=null) loadSnapshot(+b.dataset.snapload);
+  else if(b.dataset.snapload!=null){ loadSnapshot(+b.dataset.snapload); track('snapshot_load'); }
   else if(b.dataset.snapdel!=null){ S.snapshots.splice(+b.dataset.snapdel,1); save(); renderSnapshots(); }
 });
 function applyPreset(p){
@@ -1132,6 +1321,7 @@ $('#clp-import').onclick=()=>$('#clp-file').click();
 $('#clp-file').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
   f.text().then(t=>{ let res; try{ res=clpParse(JSON.parse(t)); }catch(err){ clpMsg('Could not import: '+esc(err.message),true); return; }
     if(!res.rows.length){ clpMsg('The file has no milestones.',true); return; }
+    track('file_import',{file_type:'clp'});
     let append=false; if(S.cons.rows.length) append=!confirm(`Import ${res.rows.length} milestones from "${f.name}".\n\nOK = replace the current plan\nCancel = add them after the current milestones`);
     const C=S.cons; C.rows=append?C.rows.concat(res.rows):res.rows;
     if(!append){ if(res.cost) C.cost=res.cost; if(res.emiStartYm!==undefined) C.emiStartYm=res.emiStartYm; if(res.mode) C.mode=res.mode; if(res.enabled!==undefined) C.enabled=res.enabled; }
@@ -1152,17 +1342,20 @@ function renderStatus(){
   if(dirty&&!S.auto) el.innerHTML='<i class="dot-dirty"></i> Inputs changed. Press <b>Compute</b> (or Ctrl+Enter) to refresh every tab.';
   else if(R) el.innerHTML=`<i class="dot-ok"></i> All tabs up to date · ${R.setup.cons?'Construction-linked disbursement':'Single disbursement'} of ${inr(R.setup.principal)} · first EMI ${ymLabel(R.setup.emiStartYm)} · computed ${new Date().toLocaleTimeString()}`;
 }
+const CHART_TABS=['schedule','compare','tax','cons','existing'];
 function compute(){
-  clearTimeout(timer);
-  try{ computeAll(); lastErr=null; dirty=false; }
-  catch(e){ lastErr=e.message; console.error(e); renderStatus(); return; }
-  save(); renderAll(); renderStatus();
+  clearTimeout(timer); let ok=true;
+  try{ computeAll(); lastErr=null; } catch(e){ lastErr=e.message; ok=false; console.error(e); }
+  try{ RX=computeEx(); exErr=null; } catch(e){ RX=null; exErr=e.message; console.error(e); }
+  dirty=false; save(); renderEx();
+  if(ok) renderAll(); else { stale.existing=true; drawCharts(activeTab); }
+  renderStatus();
 }
 function renderAll(){
   renderTab1(); renderTab2(); renderTab3(); renderTab4(); renderInsights();
-  ['schedule','compare','tax','cons'].forEach(t=>stale[t]=true); drawCharts(activeTab);
+  CHART_TABS.forEach(t=>stale[t]=true); drawCharts(activeTab);
 }
-function drawCharts(tab){ if(!R||!stale[tab]) return; stale[tab]=false; ({schedule:chartsTab1,compare:chartsTab2,tax:chartsTab3,cons:chartsTab4}[tab]||(()=>{}))(); }
+function drawCharts(tab){ const ready=tab==='existing'?RX:R; if(!ready||!stale[tab]) return; stale[tab]=false; ({schedule:chartsTab1,compare:chartsTab2,tax:chartsTab3,cons:chartsTab4,existing:chartsEx}[tab]||(()=>{}))(); }
 const C_=n=>cssv('--s'+n);
 
 /* ---------- Tab 1 ---------- */
@@ -1235,7 +1428,7 @@ function renderSnapshots(){
   S.snapshots.forEach((x,i)=>{ h+=`<tr><td><b>${esc(x.name)}</b><br><small>${esc(x.at)}</small></td><td>${inrS(x.loan)}</td><td>${pct(x.rate)}</td><td>${inr(x.emi)}</td><td>${inr(x.interest)}</td><td>${esc(x.close)}</td><td>${inr(x.odInt)}</td><td><button class="btn sm" data-snapload="${i}">Load</button> <button class="icon-btn" data-snapdel="${i}" title="Delete">✕</button></td></tr>`; });
   el.innerHTML=h+'</tbody></table>';
 }
-$('#snap-save').onclick=()=>{ if(!R) compute(); if(!R) return; const name=$('#snap-name').value.trim()||`Scenario ${S.snapshots.length+1}`; const st=JSON.parse(JSON.stringify(S)); delete st.snapshots;
+$('#snap-save').onclick=()=>{ track('snapshot_save'); if(!R) compute(); if(!R) return; const name=$('#snap-name').value.trim()||`Scenario ${S.snapshots.length+1}`; const st=JSON.parse(JSON.stringify(S)); delete st.snapshots;
   S.snapshots.push({name,at:new Date().toLocaleString(),loan:R.setup.principal,rate:S.hlRate,emi:R.scen.firstEmi,interest:R.scen.tot.interest,close:ymLabel(R.scen.closeYm),odInt:R.odPark.tot.interest,state:st}); $('#snap-name').value=''; save(); renderSnapshots(); };
 function loadSnapshot(i){ const x=S.snapshots[i]; if(!x) return; const snaps=S.snapshots; S=migrate(deepMerge(defaults(),x.state)); S.snapshots=snaps; populate(); compute(); }
 
@@ -1413,26 +1606,171 @@ function renderInsights(){
 }
 
 /* =========================================================
+   Existing (running) loan
+   ========================================================= */
+let RX=null, exErr=null; const exExpanded=new Set();
+function computeEx(){
+  const X=S.ex, P=X.principal, T=Math.round((X.remYears||0)*12+(X.remMonths||0));
+  if(!(P>0)) throw new Error('Enter the outstanding principal.');
+  if(!(T>=1&&T<=480)) throw new Error('Remaining tenure must be between 1 month and 40 years.');
+  if(!(X.curRate>=0&&X.curRate<=30)) throw new Error('Enter your current ROI (0–30%).');
+  if(X.startYm==null) throw new Error('Enter the month your next EMI is due.');
+  const newRate=(X.newRate==null||!isFinite(X.newRate))?X.curRate:X.newRate;
+  const from=Math.max(X.fromYm??X.startYm,X.startYm);
+  const ch=X.rateChanges.filter(c=>c.ym!=null&&c.rate!=null&&isFinite(c.rate)).slice().sort((a,b)=>a.ym-b.ym);
+  const rf=ym=>{ let r=ym>=from?newRate:X.curRate; for(const c of ch){ if(c.ym<=ym) r=+c.rate; else break; } return r; };
+  const setup={disb:new Map([[X.startYm,P]]),principal:P,firstYm:X.startYm,lastDisbYm:X.startYm,emiStartYm:X.startYm,mode:'preemi',cons:false};
+  const curEmi=pmt(P,X.curRate,T), c={setup,T,type:'HL',initialEmi:curEmi,initialRate:X.curRate};
+  const sim=(prepay,mode=X.mode,stepUp=0,rateFn=rf)=>simulate({...c,rateFn,rateMode:mode,prepay,stepUp});
+  const before=sim(null,'tenure',0,()=>X.curRate), keepEmi=sim(null,'tenure'), keepTen=sim(null,'emi'), after=X.mode==='emi'?keepTen:keepEmi;
+  const pre=expandPrepay(X.prepayments,setup.firstYm+1200), plan=sim(pre);
+  const rowAt=(s,ym)=>s.rows.find(r=>r.ym===ym)||s.rows[s.rows.length-1];
+  const newEmi=rowAt(after,from).emi;
+  const extra=list=>mergePrepay(expandPrepay(list,setup.firstYm+1200),pre);
+  const withLump=x=>sim(extra([{ym:setup.firstYm,amount:x,freq:'once',effect:'tenure'}]));
+  const sug={};
+  sug.offset=plan.tot.interest<=before.tot.interest+1?0:(withLump(P).tot.interest>before.tot.interest?null:bisect(x=>withLump(x).tot.interest<=before.tot.interest,0,P,30));
+  if(X.mode==='tenure'&&plan.months>T) sug.keepEnd=bisect(x=>withLump(x).months<=T,0,P,30);
+  sug.lumpAmt=Math.max(10000,Math.round(P*0.05/10000)*10000); sug.lump=withLump(sug.lumpAmt);
+  sug.emiAmt=Math.round(newEmi); sug.extraEmi=sim(extra([{ym:setup.firstYm+11,amount:sug.emiAmt,freq:'yearly',effect:'tenure'}]));
+  sug.monAmt=Math.max(500,Math.round(newEmi*0.1/100)*100); sug.monthly=sim(extra([{ym:setup.firstYm+1,amount:sug.monAmt,freq:'monthly',effect:'tenure'}]));
+  sug.step=sim(pre,X.mode,5);
+  if(newRate<X.curRate&&X.mode==='emi') sug.keepOld=sim(pre,'tenure');
+  return {T,P,curEmi,newRate,from,before,keepEmi,keepTen,after,plan,newEmi,sug,rowAt};
+}
+function renderEx(){
+  const X=S.ex, errEl=$('#ex-err');
+  const Tm=Math.round((X.remYears||0)*12+(X.remMonths||0));
+  $('#h-exp').textContent=X.principal>0?inrS(X.principal):'';
+  $('#ex-cur').innerHTML=X.principal>0&&Tm>0?`Your current EMI is about <b>${inr(pmt(X.principal,X.curRate||0,Tm))}</b> for ${Tm} more months.<br><small class="muted">If your statement shows a different EMI, check the remaining tenure.</small>`:'Enter the principal and remaining tenure.';
+  const d=(X.newRate??X.curRate)-(X.curRate||0); $('#h-exr').textContent=Math.abs(d)<1e-9?'No change':`${d>0?'+':''}${d.toFixed(2)}% vs current`;
+  if(exErr||!RX){ errEl.innerHTML=`<div class="callout" style="border-color:var(--crit);margin-bottom:14px"><b>⚠ ${esc(exErr||'Enter your loan details')}</b></div>`; ['#kpi-ex','#ex-verdict','#ex-modes','#ex-sugg','#ex-table','#ex-split','#ch-ex-split','#ch-ex-bal','#ch-ex-yearly'].forEach(s=>$(s).innerHTML=''); $('#ex-verdict').style.display='none'; return; }
+  errEl.innerHTML=''; $('#ex-verdict').style.display='';
+  const x=RX, b=x.before, a=x.after, p=x.plan, hike=x.newRate>X.curRate, cut=x.newRate<X.curRate;
+  const dEmi=x.newEmi-x.curEmi, dInt=a.tot.interest-b.tot.interest, dMon=a.months-x.T;
+  // verdict
+  let v;
+  if(!hike&&!cut) v=`<h3>No rate change entered</h3><p>Your EMI stays ${inr(x.curEmi)}. Use the prepayment suggestions below to finish sooner.</p>`;
+  else v=`<h3>Your rate ${hike?'rises':'falls'} from ${pct(X.curRate)} to ${pct(x.newRate)} from ${ymLabel(x.from)}</h3><p>`+
+    (X.mode==='tenure'?(hike?`With the same EMI, your loan runs <b>${dur(dMon)} longer</b> and costs <b>${inr(dInt)} more</b> in interest.`:`With the same EMI, your loan ends <b>${dur(-dMon)} sooner</b> and you save <b>${inr(-dInt)}</b> in interest.`)
+     :(hike?`Your EMI goes up by <b>${inr(dEmi)}</b> a month and total interest rises by <b>${inr(dInt)}</b>.`:`Your EMI drops by <b>${inr(-dEmi)}</b> a month and you save <b>${inr(-dInt)}</b> in interest.`))+'</p>';
+  if(p.tot.prepaid>0) v+=`<p>With your prepayments, the loan closes in <b>${ymLabel(p.closeYm)}</b> and you save another <b>${inr(a.tot.interest-p.tot.interest)}</b>.</p>`;
+  if(a.warns.length) v+=`<p class="down-bad">${a.warns.map(esc).join(' ')}</p>`;
+  $('#ex-verdict').innerHTML=v;
+  // KPIs
+  const sgn=(n,good)=>Math.abs(n)<1?'':(n>0?(good?'up-good':'down-bad'):(good?'down-bad':'up-good'));
+  $('#kpi-ex').innerHTML=kpi('Current EMI',inr(x.curEmi),`${pct(X.curRate)} · ${x.T} EMIs left`)
+    +kpi('New EMI',inr(x.newEmi),Math.abs(dEmi)<1?'unchanged':`${dEmi>0?'+':'−'}${inr(Math.abs(dEmi))} a month from ${ymLabel(x.from)}`,sgn(dEmi))
+    +kpi('Remaining tenure',dur(a.months),Math.abs(dMon)<1?`same as before`:`was ${dur(x.T)} (${dMon>0?'+':'−'}${dur(Math.abs(dMon))})`,sgn(dMon))
+    +kpi('Interest impact of the change',(dInt>0?'+':dInt<0?'−':'')+inr(Math.abs(dInt)),dInt>0?'extra interest over the loan':dInt<0?'interest saved':'no change',sgn(dInt))
+    +kpi('Saved by your prepayments',inr(a.tot.interest-p.tot.interest),p.tot.prepaid>0?`${dur(a.months-p.months)} shorter · ${inrS(p.tot.prepaid)} prepaid`:'add milestones in ③',a.tot.interest-p.tot.interest>1?'up-good':'')
+    +kpi('Loan closes',ymLabel(p.closeYm),`${dur(p.months)} of EMIs from ${ymLabel(X.startYm)}`)
+    +kpi('Interest still to pay',inr(p.tot.interest),`at the old rate: ${inrS(b.tot.interest)}`);
+  // modes
+  const kE=x.keepEmi, kT=x.keepTen, better=kE.tot.interest<=kT.tot.interest?'E':'T';
+  const e2=x.rowAt(kT,x.from).emi;
+  $('#ex-modes').innerHTML=`<table class="matrix"><thead><tr><th></th><th>Keep EMI${X.mode==='tenure'?' <small>your choice</small>':''}</th><th>Keep tenure${X.mode==='emi'?' <small>your choice</small>':''}</th></tr></thead><tbody>
+    <tr><td>EMI after change</td><td>${inr(x.rowAt(kE,x.from).emi)}</td><td>${inr(e2)}</td></tr>
+    <tr><td>EMIs left</td><td>${kE.months}</td><td>${kT.months}</td></tr>
+    <tr><td>Loan closes</td><td>${ymLabel(kE.closeYm)}</td><td>${ymLabel(kT.closeYm)}</td></tr>
+    <tr><td>Total interest</td><td>${inr(kE.tot.interest)}${better==='E'?'<span class="best">LOWER</span>':''}</td><td>${inr(kT.tot.interest)}${better==='T'?'<span class="best">LOWER</span>':''}</td></tr>
+    <tr><td>vs old rate</td><td>${(kE.tot.interest-b.tot.interest>=0?'+':'−')+inr(Math.abs(kE.tot.interest-b.tot.interest))}</td><td>${(kT.tot.interest-b.tot.interest>=0?'+':'−')+inr(Math.abs(kT.tot.interest-b.tot.interest))}</td></tr></tbody></table>
+    <div class="callout">${hike?`<b>Tip:</b> after a hike, asking the bank to <b>raise your EMI by ${inr(e2-x.curEmi)}</b> (keep tenure) saves <b>${inr(kE.tot.interest-kT.tot.interest)}</b> compared with stretching the tenure.`:cut?`<b>Tip:</b> after a cut, <b>keep paying your old EMI</b> (keep EMI). You finish ${dur(kT.months-kE.months)} sooner and save <b>${inr(kT.tot.interest-kE.tot.interest)}</b> more than taking the lower EMI.`:'With no rate change, both options are the same.'}</div>`;
+  // suggestions
+  const S2=x.sug, L=[];
+  const item=(title,note,val,add)=>L.push(`<li><span>${title}<small class="muted">${note}</small></span><b>${val}</b>${add?`<button class="btn sm" data-exadd='${esc(JSON.stringify(add))}'>Add</button>`:'<span></span>'}</li>`);
+  const st=X.startYm;
+  if(hike||dInt>0){ if(S2.offset===0) item('Your prepayments already cancel out the rate rise','Total interest is at or below the old-rate level','✓'); else if(S2.offset!=null) item('One-time prepayment that cancels the extra interest',`Paid now (${ymLabel(st)}), total interest drops back to the old-rate level`,inr(S2.offset),{ym:st,amount:Math.ceil(S2.offset/1000)*1000,freq:'once'}); }
+  if(S2.keepEnd!=null) item('One-time prepayment that keeps your original end date',`Same EMI, still finishes in ${ymLabel(st+x.T-1)}`,inr(S2.keepEnd),{ym:st,amount:Math.ceil(S2.keepEnd/1000)*1000,freq:'once'});
+  const sv=s=>`saves ${inrS(p.tot.interest-s.tot.interest)} · ${dur(p.months-s.months)} sooner`;
+  item(`Prepay ${inrS(S2.lumpAmt)} now (5% of principal)`,sv(S2.lump),inr(p.tot.interest-S2.lump.tot.interest),{ym:st,amount:S2.lumpAmt,freq:'once'});
+  item(`Pay one extra EMI (${inr(S2.emiAmt)}) every year`,sv(S2.extraEmi),inr(p.tot.interest-S2.extraEmi.tot.interest),{ym:st+11,amount:S2.emiAmt,freq:'yearly'});
+  item(`Pay ${inr(S2.monAmt)} extra each month (10% of EMI)`,sv(S2.monthly),inr(p.tot.interest-S2.monthly.tot.interest),{ym:st+1,amount:S2.monAmt,freq:'monthly'});
+  item('Raise your EMI by 5% every year','Ask your bank for a step-up EMI, e.g. after each salary hike. '+sv(S2.step),inr(p.tot.interest-S2.step.tot.interest));
+  if(S2.keepOld) item('Keep paying your old EMI after the cut',sv(S2.keepOld),inr(p.tot.interest-S2.keepOld.tot.interest));
+  if(p.tot.prepaid>0) item('Your prepayment efficiency',`Each ₹1 you prepay saves this much interest`,`₹${((a.tot.interest-p.tot.interest)/p.tot.prepaid).toFixed(2)}`);
+  $('#ex-sugg').innerHTML=L.join('');
+  // split bars
+  const r0w=b.rows[0], r1=x.rowAt(p,x.from);
+  const bar=(lab,r)=>{ const ip=r.emi?r.interest/r.emi*100:0; return `<div class="ex-split-row"><span>${lab}<br><small class="muted">${ymLabel(r.ym)} · ${pct(r.rate)}</small></span><div class="split"><div style="flex:${r.principal};background:${C_(1)}" title="Principal ${inr(r.principal)}">${ip<88?pct(100-ip,0):''}</div><div style="flex:${r.interest};background:${C_(2)}" title="Interest ${inr(r.interest)}">${ip>12?pct(ip,0):''}</div></div><b class="num">${inr(r.emi)}</b></div>`; };
+  $('#ex-split').innerHTML=bar('At current rate',r0w)+bar('After the change',r1)+'<div style="height:10px"></div>';
+  renderExTable();
+}
+function chartsEx(){
+  const x=RX; if(!x) return;
+  lineChart($('#ch-ex-split'),{label:'EMI split per month',xType:'ym',xFmt:v=>Math.floor(v/12),xTip:ymLabel,yFmt:axS,tipFmt:inr,
+    series:[{name:'Principal part',color:C_(1),points:x.plan.rows.map(r=>({x:r.ym,y:r.principal}))},{name:'Interest part',color:C_(2),points:x.plan.rows.map(r=>({x:r.ym,y:r.interest}))}],
+    tipExtra:ym=>{ const r=x.plan.rows.find(q=>q.ym===ym); return r?`<div class="t-r"><span>EMI</span><b>${inr(r.emi)}</b></div><div class="t-r"><span>Rate</span><b>${pct(r.rate)}</b></div>`:''; }});
+  lineChart($('#ch-ex-bal'),{label:'Outstanding balance',xType:'ym',xFmt:v=>Math.floor(v/12),xTip:ymLabel,yFmt:axS,tipFmt:inr,
+    series:[{name:'Revised + prepayments',color:C_(1),after:'closed',points:x.plan.rows.map(r=>({x:r.ym,y:r.closing}))},{name:'Revised rate',color:C_(2),after:'closed',points:x.after.rows.map(r=>({x:r.ym,y:r.closing}))},{name:'Current rate',color:C_(3),after:'closed',points:x.before.rows.map(r=>({x:r.ym,y:r.closing}))}]});
+  const g=yearAgg(x.plan,'cal');
+  barChart($('#ch-ex-yearly'),{label:'Yearly split',cats:g.map(y=>y.k),yFmt:axS,tipFmt:inr,height:280,
+    series:[{name:'Principal (EMI)',color:C_(1),values:g.map(y=>y.principal)},{name:'Interest',color:C_(2),values:g.map(y=>y.interest)},{name:'Prepayment',color:C_(3),values:g.map(y=>y.prepay)}],
+    tipExtra:i=>`<div class="t-r"><span>Balance at year end</span><b>${inr(g[i].closing)}</b></div>`});
+}
+function renderExTable(){
+  if(!RX) return; const s=RX.plan, by=$('#ex-group').value, view=$('#ex-view').value;
+  const row=(r,lab,cls)=>`<tr class="${cls||''}"><td>${lab}</td><td>${pct(r.rate)}</td><td>${inr(r.opening+r.disb)}</td><td>${inr(r.emi)}</td><td>${inr(r.interest)}</td><td>${inr(r.principal)}</td><td>${inr(r.prepay)}</td><td>${inr(r.closing)}</td><td>${r.emi?pct(r.interest/r.emi*100,1):'–'}</td></tr>`;
+  let h='<table class="data"><thead><tr><th>Period</th><th>Rate</th><th>Opening</th><th>EMI paid</th><th>Interest</th><th>Principal</th><th>Prepayment</th><th>Closing</th><th>Interest % of EMI</th></tr></thead><tbody>';
+  if(view==='monthly') for(const r of s.rows) h+=row(r,ymLabel(r.ym));
+  else for(const g of yearAgg(s,by)){ const open=exExpanded.has(g.k);
+    h+=`<tr class="grp" data-g="${g.k}"><td><span class="caret">${open?'▾':'▸'}</span>${g.label}</td><td>${g.rmin===g.rmax?pct(g.rmin):pct(g.rmin)+'–'+g.rmax.toFixed(2)}</td><td>${inr(g.opening+g.rows[0].disb)}</td><td>${inr(g.emi)}</td><td>${inr(g.interest)}</td><td>${inr(g.principal)}</td><td>${inr(g.prepay)}</td><td>${inr(g.closing)}</td><td>${g.emi?pct(g.interest/g.emi*100,1):'–'}</td></tr>`;
+    if(open) for(const r of g.rows) h+=row(r,'&nbsp;&nbsp;&nbsp;&nbsp;'+ymLabel(r.ym),'sub'); }
+  const t=s.tot; h+=`</tbody><tfoot><tr class="grp"><td>Total</td><td></td><td></td><td>${inr(t.paid)}</td><td>${inr(t.interest)}</td><td>${inr(t.paid-t.interest)}</td><td>${inr(t.prepaid)}</td><td></td><td></td></tr></tfoot></table>`;
+  $('#ex-table').innerHTML=h;
+}
+$('#ex-table').addEventListener('click',e=>{ const tr=e.target.closest('tr.grp[data-g]'); if(!tr) return; const k=+tr.dataset.g; exExpanded.has(k)?exExpanded.delete(k):exExpanded.add(k); renderExTable(); });
+$('#ex-group').onchange=()=>{ exExpanded.clear(); renderExTable(); };
+$('#ex-view').onchange=renderExTable;
+$('#ex-csv').onclick=()=>{ if(!RX) return; const L=[csvRow(['Month','Rate %','Opening','EMI paid','Interest','Principal','Prepayment','Closing'])]; for(const r of RX.plan.rows) L.push(csvRow([ymLabel(r.ym),r.rate,r0(r.opening+r.disb),r0(r.emi),r0(r.interest),r0(r.principal),r0(r.prepay),r0(r.closing)])); download('revised_amortization_schedule.csv',L.join('\n')); };
+function applyExPreset(p){
+  const X=S.ex, st=X.startYm??nowYm(), emi=RX?Math.round(RX.newEmi):0;
+  const last=ym=>{ let r=X.newRate??X.curRate; X.rateChanges.filter(c=>c.ym!=null&&c.ym<=ym).sort((a,b)=>a.ym-b.ym).forEach(c=>r=c.rate); return r; };
+  if(p==='hike') X.rateChanges.push({ym:st+12,rate:r2(last(st+12)+0.25)});
+  if(p==='cut') X.rateChanges.push({ym:st+12,rate:r2(last(st+12)-0.25)});
+  if(p==='lump') X.prepayments.push({ym:st,amount:100000,freq:'once',until:null,effect:'tenure'});
+  if(p==='yearly') X.prepayments.push({ym:st+12,amount:100000,freq:'yearly',until:null,effect:'tenure'});
+  if(p==='extraemi'&&emi) X.prepayments.push({ym:st+11,amount:emi,freq:'yearly',until:null,effect:'tenure'});
+  if(p==='monthly'&&emi) X.prepayments.push({ym:st+1,amount:Math.round(emi*0.1/100)*100,freq:'monthly',until:null,effect:'tenure'});
+  renderList('exrate'); renderList('expre'); markDirty();
+}
+
+/* ---------- mode: new vs existing ---------- */
+function setMode(m){
+  S.ui.mode=m; document.body.dataset.mode=m; $('#welcome').hidden=true;
+  $$('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+  if(m==='existing'){ if(activeTab!=='guide') setTab('existing'); }
+  else if(activeTab==='existing') setTab('cons');
+  save();
+}
+
+/* =========================================================
    Wiring
    ========================================================= */
-function setTab(t){ activeTab=t; S.ui.tab=t; $$('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t)); const ab=$(`.tab[data-tab="${t}"]`), strip=$('.tabs'); if(ab&&strip) strip.scrollLeft=ab.offsetLeft-strip.offsetLeft-strip.clientWidth/2+ab.clientWidth/2; $$('.panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+t)); drawCharts(t); }
+function setTab(t){ if(t!==activeTab) track('tab_view',{tab:t,mode:document.body.dataset.mode}); activeTab=t; S.ui.tab=t; $$('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t)); const ab=$(`.tab[data-tab="${t}"]`), strip=$('.tabs'); if(ab&&strip) strip.scrollLeft=ab.offsetLeft-strip.offsetLeft-strip.clientWidth/2+ab.clientWidth/2; $$('.panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+t)); drawCharts(t); }
 $$('.tab').forEach(b=>b.onclick=()=>{ setTab(b.dataset.tab); save(); });
-$('#btn-compute').onclick=compute;
+$('#btn-compute').onclick=()=>{ track('compute_click',{mode:document.body.dataset.mode,tab:activeTab}); compute(); };
+$('#btn-print').addEventListener('click',()=>track('print',{tab:activeTab}));
+$('#cons-template').addEventListener('click',()=>track('clp_template'));
 $('#auto').onchange=e=>{ S.auto=e.target.checked; save(); if(S.auto&&dirty) compute(); renderStatus(); };
 document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){ e.preventDefault(); compute(); } });
 $('#btn-export').onclick=()=>download('home_loan_scenario.json',JSON.stringify(S,null,2),'application/json');
 $('#btn-import').onclick=()=>$('#file-import').click();
-$('#file-import').onchange=e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(t=>{ try{ S=migrate(deepMerge(defaults(),JSON.parse(t))); populate(); compute(); }catch(err){ alert('Could not read that file: '+err.message); } }); e.target.value=''; };
+$('#file-import').onchange=e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(t=>{ try{ S=migrate(deepMerge(defaults(),JSON.parse(t))); track('file_import',{file_type:'full_scenario'}); populate(); compute(); }catch(err){ alert('Could not read that file: '+err.message); } }); e.target.value=''; };
 $('#btn-reset').onclick=()=>{ if(!confirm('Reset every input to the defaults? Saved snapshots are kept.')) return; const snaps=S.snapshots; S=defaults(); S.snapshots=snaps; populate(); compute(); };
 $('#btn-print').onclick=()=>window.print();
-function applyTheme(t){ document.documentElement.dataset.theme=t; store.set(STORE+'.theme',t); if(R){ ['schedule','compare','tax','cons'].forEach(x=>stale[x]=true); renderTab1(); drawCharts(activeTab); } }
+function applyTheme(t){ document.documentElement.dataset.theme=t; store.set(STORE+'.theme',t); CHART_TABS.forEach(x=>stale[x]=true); if(R) renderTab1(); if(RX) renderEx(); drawCharts(activeTab); }
 $('#btn-theme').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
-let rz; window.addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(!R) return; ['schedule','compare','tax','cons'].forEach(x=>stale[x]=true); drawCharts(activeTab); },150); });
+let rz; window.addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ CHART_TABS.forEach(x=>stale[x]=true); drawCharts(activeTab); },150); });
 
 applyTheme(store.get(STORE+'.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
 populate();
-setTab(S.ui.tab||'cons');
+document.body.dataset.mode=S.ui.mode||'new';
+$$('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===(S.ui.mode||'new')));
+setTab(S.ui.mode==='existing'&&S.ui.tab!=='guide'?'existing':(S.ui.tab==='existing'?'cons':(S.ui.tab||'cons')));
 compute();
+if(!S.ui.mode){ $('#welcome').hidden=false; setTimeout(()=>$('.w-card').focus(),50); }
+gaInit();
 </script>
 </body>
 </html>
